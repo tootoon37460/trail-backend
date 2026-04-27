@@ -5,19 +5,24 @@ const dotenv = require("dotenv");
 
 dotenv.config();
 
-
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 let accessToken = "";
 
+// 🧪 TEST ROOT (IMPORTANT POUR RENDER)
+app.get("/", (req, res) => {
+  res.send("Trail backend OK ✔️");
+});
+
 // 🔐 STRAVA AUTH
 app.get("/auth", (req, res) => {
-  const redirect = `https://www.strava.com/oauth/authorize?client_id=${process.env.STRAVA_CLIENT_ID}&response_type=code&redirect_uri=http://localhost:5000/callback&approval_prompt=force&scope=activity:read_all`;
+  const redirect = `https://www.strava.com/oauth/authorize?client_id=${process.env.STRAVA_CLIENT_ID}&response_type=code&redirect_uri=https://trail-backend-kz4g.onrender.com/callback&approval_prompt=force&scope=activity:read_all`;
   res.redirect(redirect);
 });
 
+// 🔁 CALLBACK
 app.get("/callback", async (req, res) => {
   try {
     const code = req.query.code;
@@ -45,6 +50,7 @@ app.get("/callback", async (req, res) => {
     res.status(500).send("Erreur Strava ❌");
   }
 });
+
 // 📊 ACTIVITIES
 app.get("/activities", async (req, res) => {
   try {
@@ -61,4 +67,9 @@ app.get("/activities", async (req, res) => {
   }
 });
 
-app.listen(5000, () => console.log("Server running on http://localhost:5000"));
+// 🚀 PORT RENDER / LOCAL
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
